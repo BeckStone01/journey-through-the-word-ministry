@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://unsplash.com" />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://images.pexels.com" />
-  <link rel="stylesheet" href="styles.css?v=author1" />
+  <link rel="stylesheet" href="styles.css?v=mobile-nav-2" />
 </head>
 <body>
   <form name="prayer-request" method="POST" action="/thank-you.html" netlify data-netlify="true" netlify-honeypot="bot-field" style="display: none;">
@@ -45,14 +45,14 @@
         </span>
       </a>
 
-      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" data-nav-toggle>
+      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation" data-nav-toggle>
         <span></span>
         <span></span>
         <span></span>
       </button>
 
-      <nav class="site-nav" data-nav>
-        <a href="#home">I'm New</a>
+      <nav class="site-nav" id="main-navigation" aria-label="Main navigation" data-nav>
+        <a href="#home">Home</a>
         <a href="#welcome">Welcome</a>
         <a href="#join">Join Us</a>
         <a href="#for-you">For You</a>
@@ -397,10 +397,10 @@
         <a href="/author/">Pastor Johnson’s books</a>
         <a href="#give">Give</a>
         <a href="#privacy">Privacy</a>
-        <a href="#home">Back to top</a>
+        <a href="#home">Home ↑</a>
       </nav>
     </footer>
 
-    <script src="script.js?v=20260608-prayer-netlify-detect"></script>
+    <script src="script.js?v=mobile-nav-2"></script>
 </body>
 </html>

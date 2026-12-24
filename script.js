@@ -2,6 +2,7 @@ const body = document.body;
 const header = document.querySelector("[data-header]");
 const navToggle = document.querySelector("[data-nav-toggle]");
 const nav = document.querySelector("[data-nav]");
+const compactNav = window.matchMedia("(max-width: 1023px)");
 const navLinks = Array.from(nav.querySelectorAll('a[href^="#"]'));
 const panels = Array.from(document.querySelectorAll(".scroll-panel"));
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -13,6 +14,7 @@ function syncHeader() {
 
 function closeNav() {
   body.classList.remove("nav-open");
+  nav.scrollTop = 0;
   navToggle.setAttribute("aria-expanded", "false");
   navToggle.setAttribute("aria-label", "Open navigation");
 }
@@ -115,6 +117,36 @@ function requestSync() {
   });
 }
 
+// The header can grow when a phone enlarges text or the church name wraps.
+function measureHeader() {
+  if (compactNav.matches) {
+    document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+  } else {
+    document.documentElement.style.removeProperty("--header-height");
+  }
+}
+
+measureHeader();
+if ("ResizeObserver" in window) {
+  new ResizeObserver(measureHeader).observe(header);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && body.classList.contains("nav-open")) {
+    closeNav();
+    navToggle.focus({ preventScroll: true });
+  }
+});
+
+function dismissOutsideHeader(event) {
+  if (body.classList.contains("nav-open") && !header.contains(event.target)) closeNav();
+}
+
+document.addEventListener("click", dismissOutsideHeader);
+document.addEventListener("focusin", dismissOutsideHeader);
+window.addEventListener("pageshow", closeNav);
+window.addEventListener("popstate", closeNav);
+
 navToggle.addEventListener("click", () => {
   const isOpen = body.classList.toggle("nav-open");
   navToggle.setAttribute("aria-expanded", String(isOpen));
@@ -153,6 +185,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
     if (hash && hash.length > 1) {
       event.preventDefault();
+      closeNav();
       const normalizedHash = normalizeHash(hash);
       scrollToPanel(normalizedHash);
       history.pushState(null, "", normalizedHash);
@@ -163,7 +196,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
 window.addEventListener("scroll", requestSync, { passive: true });
 window.addEventListener("resize", () => {
-  if (window.innerWidth > 900) {
+  measureHeader();
+  if (!compactNav.matches) {
     closeNav();
   }
   requestSync();
