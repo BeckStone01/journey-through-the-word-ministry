@@ -1066,6 +1066,22 @@ p {
   max-width: 820px;
 }
 
+.book-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.book-actions .button {
+  gap: 8px;
+  margin: 0;
+  min-height: 44px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .book-actions .button { width: 100%; }
+}
+
 .book-grid {
   align-items: center;
   display: grid;
