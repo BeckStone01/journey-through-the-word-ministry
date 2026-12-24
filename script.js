@@ -144,7 +144,10 @@ function dismissOutsideHeader(event) {
 
 document.addEventListener("click", dismissOutsideHeader);
 document.addEventListener("focusin", dismissOutsideHeader);
-window.addEventListener("pageshow", closeNav);
+// Reset a restored tab without dismissing a menu opened during initial loading.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) closeNav();
+});
 window.addEventListener("popstate", closeNav);
 
 navToggle.addEventListener("click", () => {
