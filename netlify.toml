@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "."
 
@@ -7,3 +9,5 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # See the README when changing a script or inline stylesheet.
+    Content-Security-Policy = "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'sha256-y6mTQiYZbhQHNuCdV/I6uq1CYinhYKvCAJmJ0ac/x7M=' 'sha256-reTdJgxcyJ5OyF8XRoXT5D6nX7Ha2ABVJPUF+Rs9Q3A=' 'sha256-RwNYHFWpTs2bHxCgvMoAK39tibKpRizGE4FLAwODfm8=' 'sha256-F4yeWaGlB6r+fjkRgkOhACqsaJVNsvCiQLftclvVVh4=' 'strict-dynamic'; script-src-attr 'none'; style-src 'self' 'sha256-NAfSssgSgm6dLkXdYg4Z9mPbm6NfgF9kEaH6SXVRjrU=' 'sha256-l/k/sJfRr5Ebm+cHoxKiEBkFIu5Au08q0UKOrC9NL3U='; style-src-attr 'none'; img-src 'self' https://images.pexels.com; connect-src 'self'; media-src 'self'"

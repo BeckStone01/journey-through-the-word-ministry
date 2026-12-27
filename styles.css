@@ -10,6 +10,7 @@
   --mist: #eef3f4;
   --sage: #627d75;
   --clay: #e2572f;
+  --clay-text: #a6351b;
   --sky: #dbeaf4;
   --shadow: 0 24px 70px rgba(21, 21, 21, 0.16);
   --radius: 8px;
@@ -349,8 +350,8 @@ img {
 
 .hero-media {
   background-color: #303331;
-  background-image: url("https://unsplash.com/photos/5AoQbO_-TYo/download?force=true");
-  background-position: center;
+  background-image: url("images/outreach-teaching.jpg");
+  background-position: center 30%;
   background-size: cover;
   transform: scale(1.02);
 }
@@ -398,7 +399,7 @@ img {
 
 .eyebrow.dark,
 .section-kicker {
-  color: var(--clay);
+  color: var(--clay-text);
 }
 
 .script-accent {
