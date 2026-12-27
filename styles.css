@@ -350,7 +350,7 @@ img {
 
 .hero-media {
   background-color: #303331;
-  background-image: url("images/outreach-teaching.jpg");
+  background-image: url("images/outreach-teaching.webp");
   background-position: center 30%;
   background-size: cover;
   transform: scale(1.02);
@@ -923,7 +923,7 @@ p {
   align-content: start;
   background:
     linear-gradient(90deg, rgba(21, 21, 21, 0.86) 0%, rgba(21, 21, 21, 0.58) 48%, rgba(21, 21, 21, 0.22) 100%),
-    url("images/outreach-teaching.jpg") center / cover no-repeat;
+    url("images/outreach-teaching.webp") center / cover no-repeat;
   color: var(--white);
   display: grid;
   gap: clamp(12px, 2vh, 22px);
@@ -2014,7 +2014,7 @@ textarea {
   .just-for-you {
     background:
       linear-gradient(rgba(21, 21, 21, 0.78), rgba(21, 21, 21, 0.62)),
-      url("images/outreach-teaching.jpg") center / cover no-repeat;
+      url("images/outreach-teaching.webp") center / cover no-repeat;
   }
 
   .just-for-you-intro {
