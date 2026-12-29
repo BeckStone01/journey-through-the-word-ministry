@@ -1,0 +1,11 @@
+{
+  "name": "journey-through-the-word-ministry",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node --test tests/*.test.mjs && npm run build"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
+  }
+}
