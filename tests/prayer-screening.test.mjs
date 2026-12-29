@@ -62,6 +62,7 @@ test('filters confirmed promotions without losing a prayer about scams or gambli
   assert.equal(isClearSpam('Please pray for my child who was tricked by a casino: https://example.invalid'), false);
   assert.equal(isClearSpam('Pray for my family in Korea.'), false);
   assert.equal(isClearSpam('Could someone contact me?'), false);
+  assert.equal(isClearSpam('My niece received a message offering a welcome bonus at a casino and has lost her savings. Our family is scared.'), false);
   assert.equal(isClearSpam('Please help my brother stop gambling. Here is the casino link he keeps revisiting https://example.invalid/'), false);
   assert.equal(isClearSpam('Lord, comfort me after this surgery. I shared the details on my blog https://example.invalid/'), false);
   assert.equal(isClearSpam('A casino scam targeted me and I need advice. This is the link https://example.invalid/'), false);
@@ -104,9 +105,13 @@ test('checks API and storage readiness without marking or exposing submissions',
   assert.deepEqual(calls.map(call => call.method), ['GET']);
 });
 
-test('retains the prior checkpoint when marking fails and never follows another origin', async () => {
+test('holds only the failed moderation record and never follows another origin', async () => {
   const ordinaryFailure = deps({ putFails: true });
-  assert.equal((await screenPrayerRequests(post('mode=screen'), context, ordinaryFailure.options)).status, 503);
+  const result = await screenPrayerRequests(post('mode=screen'), context, ordinaryFailure.options);
+  assert.equal(result.status, 200);
+  const output = await result.json();
+  assert.equal(output.moderationFailures, 1);
+  assert.deepEqual(output.approved.map(entry => entry.id), [id(1)]);
   assert.equal(ordinaryFailure.markers.has('marked-spam/' + id(2)), false);
   const foreignLink = deps({ secondLink: '<https://example.invalid/submit>; rel=next' });
   assert.equal((await screenPrayerRequests(post('mode=screen'), context, foreignLink.options)).status, 503);
