@@ -7,16 +7,18 @@ const apiOrigin = 'https://api.netlify.com';
 const submissionsPath = '/api/v1/forms/' + formId + '/submissions';
 const idPattern = /^[a-f0-9]{24}$/i;
 
-const prayerContext = /\b(?:please pray|pray for|prayer (?:for|request|needed)|in your prayers|asking for prayer|keep .{1,50} in prayer)\b|(?:молитесь за|помолитесь за|기도해 주세요|기도해주시|دعا کنید|oren por|oraci[oó]n por)/iu;
+const siteOrigin = 'https://journeythroughthewordministry.org';
+const prayerContext = /\b(?:please (?:pray|help)|pray for|prayer (?:for|request|needed)|in your prayers|asking for prayer|keep .{1,50} in prayer|lord[,!]\s|heavenly father\b|help (?:my|our) (?:mother|father|son|daughter|relative|friend|sister|brother|family)\b)\b|(?:молитесь за|помолитесь за|기도해 주세요|기도해주시|دعا کنید|oren por|oraci[oó]n por)/iu;
 const backlink = /(?:https?:\/\/|www\.|(?:&lt;|<)\s*a\b|\[url[=\]])/iu;
-const invite = /(?:\b(?:visit|review|check out|surf to|see|read|look at)\s+(?:to\s+)?(?:my|our)\s+(?:blog|site|website|web-site|homepage)\b|\bmy blog\b|\balso visit my\b)/iu;
-const commercial = /(?:\b(?:casino|sportsbook|pokies|backlinks?|woocommerce theme|seo services?|slot bonuses?|affiliate program)\b|(?:казино|букмекер|игровые автоматы|먹튀검증|먹튀퀵|구매하기|خرید بک[‌\s-]*لینک|تعمیر(?:ات)? مایکروفر|сервисный центр|ремонт бытовой техники))/iu;
-const salesPitch = /(?:\b(?:welcome bonus|play now|limited offer|best value|sign up now|coupon code|fast withdrawal|cashback|buy now)\b|(?:добро пожаловать|доступ к|бонус|выигрыш|промокод|заказать|가입 보너스))/iu;
+const trafficPitch = /(?:\b(?:visit|review|check out|surf to|see|read|look at)\s+(?:to\s+)?(?:my|our)\s+(?:blog|site|website|web-site|homepage)\b|\balso visit my\b)/iu;
+const commercial = /(?:\b(?:casino|sportsbook|pokies|backlinks?|woocommerce theme|seo services?|slot bonuses?|affiliate program|english language school)\b|(?:казино|букмекер|игровые автоматы|먹튀검증|먹튀퀵|구매하기|خرید بک[‌\s-]*لینک|تعمیر(?:ات)? مایکروفر|сервисный центр|ремонт бытовой техники))/iu;
+const salesPitch = /(?:\b(?:welcome bonus|play now|limited offer|sign up now|coupon code|fast withdrawal|cashback|buy now|lock in.{0,45}best value)\b|(?:добро пожаловать|доступ к|бонус|выигрыш|промокод|가입 보너스))/iu;
+const linkedPromotion = /(?:\b(?:woocommerce theme|buy backlinks?|seo services?|fast withdrawal pokies)\b|(?:먹튀퀵|خرید بک[‌\s-]*لینک|ремонт бытовой техники))/iu;
 
 export function isClearSpam(body) {
   const text = body.normalize('NFKC');
   if (prayerContext.test(text)) return false;
-  return (backlink.test(text) && (commercial.test(text) || invite.test(text))) ||
+  return (backlink.test(text) && (trafficPitch.test(text) || linkedPromotion.test(text))) ||
     (commercial.test(text) && salesPitch.test(text));
 }
 
@@ -72,7 +74,8 @@ async function loadVerified(ask, since, now) {
 
 export async function screenPrayerRequests(request, context, { env, fetcher, openStore, clock }) {
   if (request.method !== 'POST') return reply(405, { status: 'method_not_allowed' });
-  if (context.site?.id !== siteId || context.deploy?.context !== 'production') {
+  if (new URL(request.url).origin !== siteOrigin || context.site?.id !== siteId ||
+      context.deploy?.context !== 'production' || context.deploy?.published !== true) {
     return reply(503, { status: 'screening_unavailable' });
   }
   if (!isAuthorized(request.headers.get('Authorization'), env('PRAYER_ALERT_SHARED_SECRET'))) {
@@ -107,12 +110,12 @@ export async function screenPrayerRequests(request, context, { env, fetcher, ope
       if (typeof message !== 'string' || !message.trim()) continue;
       if (isClearSpam(message)) {
         const key = 'marked-spam/' + row.id;
-        // A previously moved record appearing as verified again was restored by a reviewer.
+        // Previously moved entries remain available for manual review if restored in Netlify.
         if (await store.get(key) !== 'yes') {
           await ask(new URL('/api/v1/submissions/' + row.id + '/spam', apiOrigin), 'PUT');
           await store.set(key, 'yes');
-          continue;
         }
+        continue;
       }
       approved.push({ id: row.id, createdAt: new Date(date).toISOString() });
     }

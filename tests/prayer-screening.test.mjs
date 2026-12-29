@@ -5,7 +5,7 @@ import { isClearSpam, screenPrayerRequests } from '../netlify/functions/prayer-s
 const siteId = '66709bab-e448-4b7e-98a3-08a2c241fb08';
 const form = '6a27037f3b75d60008988698';
 const date = '2026-12-29T17:30:00Z';
-const context = { site: { id: siteId }, deploy: { context: 'production' } };
+const context = { site: { id: siteId }, deploy: { context: 'production', published: true } };
 const base = 'https://journeythroughthewordministry.org/.netlify/functions/prayer-screen';
 const secret = 'x'.repeat(43);
 const id = n => n.toString(16).padStart(24, '0');
@@ -62,6 +62,11 @@ test('filters confirmed promotions without losing a prayer about scams or gambli
   assert.equal(isClearSpam('Please pray for my child who was tricked by a casino: https://example.invalid'), false);
   assert.equal(isClearSpam('Pray for my family in Korea.'), false);
   assert.equal(isClearSpam('Could someone contact me?'), false);
+  assert.equal(isClearSpam('Please help my brother stop gambling. Here is the casino link he keeps revisiting https://example.invalid/'), false);
+  assert.equal(isClearSpam('Lord, comfort me after this surgery. I shared the details on my blog https://example.invalid/'), false);
+  assert.equal(isClearSpam('A casino scam targeted me and I need advice. This is the link https://example.invalid/'), false);
+  assert.equal(isClearSpam('A parts listing has the model number. My blog: <a href="https://example.invalid/">Bigxon WooCommerce theme</a>'), true);
+  assert.equal(isClearSpam('출금을 취소했습니다. My blog post <a href="https://example.invalid/">먹튀퀵</a>'), true);
 });
 
 test('screens all pages and passes only opaque metadata to Gmail', async () => {
@@ -69,7 +74,7 @@ test('screens all pages and passes only opaque metadata to Gmail', async () => {
   const response = await screenPrayerRequests(post('mode=screen'), context, options);
   assert.equal(response.status, 200);
   const result = await response.json();
-  assert.deepEqual(result.approved.map(r => r.id), [id(1), id(5)]);
+  assert.deepEqual(result.approved.map(r => r.id), [id(1)]);
   for (const row of result.approved) assert.deepEqual(Object.keys(row), ['id', 'createdAt']);
   assert.equal(calls.filter(call => call.method === 'GET').length, 2);
   assert.deepEqual(calls.filter(call => call.method === 'PUT').map(call => call.pathname), [
@@ -83,6 +88,12 @@ test('requires authorization and production context before contacting Netlify', 
   assert.equal((await screenPrayerRequests(post('mode=screen', 'wrong'), context, options)).status, 401);
   const preview = { ...context, deploy: { context: 'deploy-preview' } };
   assert.equal((await screenPrayerRequests(post('mode=screen'), preview, options)).status, 503);
+  const unpublished = { ...context, deploy: { context: 'production', published: false } };
+  assert.equal((await screenPrayerRequests(post('mode=screen'), unpublished, options)).status, 503);
+  const permalink = new Request('https://old-version--ministry.netlify.app/.netlify/functions/prayer-screen?mode=screen', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + secret }
+  });
+  assert.equal((await screenPrayerRequests(permalink, context, options)).status, 503);
   assert.deepEqual(calls, []);
 });
 
