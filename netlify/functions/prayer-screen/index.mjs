@@ -9,6 +9,7 @@ const idPattern = /^[a-f0-9]{24}$/i;
 
 const siteOrigin = 'https://journeythroughthewordministry.org';
 const prayerContext = /\b(?:please (?:pray|help)|pray for|prayer (?:for|request|needed)|in your prayers|asking for prayer|keep .{1,50} in prayer|lord[,!]\s|heavenly father\b|help (?:my|our) (?:mother|father|son|daughter|relative|friend|sister|brother|family)\b)\b|(?:молитесь за|помолитесь за|기도해 주세요|기도해주시|دعا کنید|oren por|oraci[oó]n por)/iu;
+const reportedHarm = /\b(?:received (?:a|an|this) (?:message|text|email|offer|link)|(?:was|were|been|got) (?:scammed|tricked|defrauded)|lost (?:my|your|our|his|her|their) (?:savings|money|job)|(?:our|my) family is (?:scared|worried)|asking for (?:help|support))\b/iu;
 const backlink = /(?:https?:\/\/|www\.|(?:&lt;|<)\s*a\b|\[url[=\]])/iu;
 const trafficPitch = /(?:\b(?:visit|review|check out|surf to|see|read|look at)\s+(?:to\s+)?(?:my|our)\s+(?:blog|site|website|web-site|homepage)\b|\balso visit my\b)/iu;
 const commercial = /(?:\b(?:casino|sportsbook|pokies|backlinks?|woocommerce theme|seo services?|slot bonuses?|affiliate program|english language school)\b|(?:казино|букмекер|игровые автоматы|먹튀검증|먹튀퀵|구매하기|خرید بک[‌\s-]*لینک|تعمیر(?:ات)? مایکروفر|сервисный центр|ремонт бытовой техники))/iu;
@@ -17,7 +18,7 @@ const linkedPromotion = /(?:\b(?:woocommerce theme|buy backlinks?|seo services?|
 
 export function isClearSpam(body) {
   const text = body.normalize('NFKC');
-  if (prayerContext.test(text)) return false;
+  if (prayerContext.test(text) || reportedHarm.test(text)) return false;
   return (backlink.test(text) && (trafficPitch.test(text) || linkedPromotion.test(text))) ||
     (commercial.test(text) && salesPitch.test(text));
 }
@@ -105,21 +106,27 @@ export async function screenPrayerRequests(request, context, { env, fetcher, ope
 
     const submissions = await loadVerified(ask, Math.max(requested, start), now);
     const approved = [];
+    let moderationFailures = 0;
     for (const { row, date } of submissions) {
       const message = row.data?.message ?? row.body;
       if (typeof message !== 'string' || !message.trim()) continue;
       if (isClearSpam(message)) {
         const key = 'marked-spam/' + row.id;
         // Previously moved entries remain available for manual review if restored in Netlify.
-        if (await store.get(key) !== 'yes') {
-          await ask(new URL('/api/v1/submissions/' + row.id + '/spam', apiOrigin), 'PUT');
-          await store.set(key, 'yes');
+        try {
+          if (await store.get(key) !== 'yes') {
+            await ask(new URL('/api/v1/submissions/' + row.id + '/spam', apiOrigin), 'PUT');
+            await store.set(key, 'yes');
+          }
+        } catch {
+          // A failed moderation action must hold this ad without blocking other requests.
+          moderationFailures += 1;
         }
         continue;
       }
       approved.push({ id: row.id, createdAt: new Date(date).toISOString() });
     }
-    return reply(200, { status: 'ready', checkedThrough: new Date(now).toISOString(), approved });
+    return reply(200, { status: 'ready', checkedThrough: new Date(now).toISOString(), approved, moderationFailures });
   } catch {
     // API errors and submission bodies can contain personal details.
     return reply(503, { status: 'screening_temporarily_unavailable' });

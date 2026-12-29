@@ -57,3 +57,9 @@ Netlify prayer notification.
 Run npm run verify for local screening tests and the static publish build.
 Netlify serves dist, which contains the public pages and media. Screening code
 and Apps Script source sit outside that directory.
+
+If an Apps Script execution reports an uncertain send, search Sent mail for the
+submission ID. Add PRAYER_ALERT_RESOLUTION to Script Properties with the ID
+followed by :sent once delivery is confirmed, or :retry once the owner has
+confirmed that the alert did not send. Run reconcilePrayerAlert. Leave the
+original Netlify entry available for review throughout reconciliation.

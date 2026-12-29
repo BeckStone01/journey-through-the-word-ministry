@@ -8,13 +8,19 @@ const recordId = 'abcdef0123456789abcdef01';
 const time = '2026-12-29T17:00:00.000Z';
 const owner = 'beyondsundayjourney@gmail.com';
 
-function setup(email = owner) {
+function setup(email = owner, { failReceipt = false, moderationFailures = 0 } = {}) {
   const state = new Map([['PRAYER_ALERT_SHARED_SECRET', 'a'.repeat(43)]]);
   const messages = [];
   const polls = [];
   const properties = {
     getProperty: key => state.get(key),
-    setProperty: (key, value) => state.set(key, value),
+    setProperty: (key, value) => {
+      if (failReceipt && key.startsWith('sent:') && !value.startsWith('pending:')) {
+        failReceipt = false;
+        throw new Error('Simulated receipt failure');
+      }
+      state.set(key, value);
+    },
     getProperties: () => Object.fromEntries(state),
     deleteProperty: key => state.delete(key)
   };
@@ -28,7 +34,7 @@ function setup(email = owner) {
       return {
         getResponseCode: () => 200,
         getContentText: () => JSON.stringify({
-          status: 'ready', checkedThrough: time, approved: [{ id: recordId, createdAt: time }]
+          status: 'ready', moderationFailures, checkedThrough: time, approved: [{ id: recordId, createdAt: time }]
         })
       };
     } }
@@ -65,5 +71,28 @@ test('setup test exercises only the link and unmutating health check', () => {
   assert.match(polls[0].url, /mode=check$/);
   assert.match(messages[0].subject, /^Setup test:/);
   assert.equal(messages[0].body.includes('#item-'), false);
+  assert.equal(state.has('lastCompleteCheck'), false);
+});
+
+test('holds an uncertain send for owner reconciliation without duplicating mail', () => {
+  const { scope, state, messages } = setup(owner, { failReceipt: true });
+  state.set('ENABLE_SCREENED_ALERTS', 'true');
+  assert.throws(() => scope.deliverScreenedPrayerAlerts(), /Simulated receipt failure/);
+  assert.throws(() => scope.deliverScreenedPrayerAlerts(), /Check Sent mail/);
+  assert.equal(messages.length, 1);
+  assert.equal(state.has('lastCompleteCheck'), false);
+  state.set('PRAYER_ALERT_RESOLUTION', recordId + ':sent');
+  scope.reconcilePrayerAlert();
+  scope.deliverScreenedPrayerAlerts();
+  assert.equal(messages.length, 1);
+  assert.equal(state.get('lastCompleteCheck'), time);
+});
+
+test('sends genuine links while preserving the checkpoint for failed moderation', () => {
+  const { scope, state, messages } = setup(owner, { moderationFailures: 1 });
+  state.set('ENABLE_SCREENED_ALERTS', 'true');
+  assert.throws(() => scope.deliverScreenedPrayerAlerts(), /retry moderation/);
+  assert.throws(() => scope.deliverScreenedPrayerAlerts(), /retry moderation/);
+  assert.equal(messages.length, 1);
   assert.equal(state.has('lastCompleteCheck'), false);
 });
