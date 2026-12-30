@@ -280,7 +280,7 @@ img {
 .site-nav {
   align-items: center;
   display: flex;
-  gap: clamp(14px, 1.35vw, 24px);
+  gap: clamp(11px, 1.15vw, 24px);
   font-family: Arial, sans-serif;
   font-size: clamp(0.78rem, 0.78vw, 0.88rem);
   font-weight: 700;
@@ -548,7 +548,7 @@ p {
 }
 
 .panel-link {
-  color: var(--clay);
+  color: var(--clay-text);
   display: inline-block;
   font-family: Arial, sans-serif;
   font-size: 0.78rem;
@@ -556,16 +556,6 @@ p {
   letter-spacing: 0.1em;
   margin-top: 16px;
   text-transform: uppercase;
-}
-
-.hero-panel-links {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 16px;
-}
-
-.hero-panel-links .panel-link {
-  color: var(--clay-text);
 }
 
 .section {
@@ -2267,30 +2257,46 @@ textarea {
   margin: 4px 0 0;
 }
 
-.festival-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.festival-register {
   margin-top: 18px;
-}
-
-.festival-actions .button {
   min-height: 44px;
   text-align: center;
 }
 
 .festival-section a:focus-visible,
-.hero-panel-links a:focus-visible {
+.hero-panel .panel-link:focus-visible {
   outline: 3px solid var(--clay-text);
   outline-offset: 3px;
 }
 
-.festival-flyer {
+.festival-flyer-link {
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(20, 30, 34, 0.18);
+  color: var(--gold-light);
   display: block;
-  height: auto;
   justify-self: center;
   max-width: 400px;
+  overflow: hidden;
+  text-align: center;
   width: 100%;
+}
+
+.festival-flyer-link img {
+  height: auto;
+  width: 100%;
+}
+
+.festival-flyer-link > span {
+  display: block;
+  font-weight: 700;
+  padding: 12px 16px;
+}
+
+.festival-flyer-link:hover > span,
+.festival-flyer-link:focus-visible > span {
+  text-decoration: underline;
 }
 
 @media (max-width: 760px) {
