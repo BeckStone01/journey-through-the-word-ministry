@@ -514,14 +514,21 @@ p {
   color: var(--ink);
 }
 
+.hero-sidebar {
+  display: grid;
+  gap: clamp(12px, 2vh, 20px);
+  justify-self: end;
+  max-width: 340px;
+  min-width: 0;
+  position: relative;
+  width: 100%;
+  z-index: 5;
+}
+
 .hero-panel {
   background: rgba(255, 250, 240, 0.94);
   box-shadow: var(--shadow);
-  justify-self: end;
-  max-width: 342px;
   padding: 18px;
-  position: relative;
-  z-index: 5;
 }
 
 .hero-panel span {
@@ -1569,7 +1576,6 @@ textarea {
   .hero {
     display: grid;
     padding: clamp(16px, 2.6vh, 30px) clamp(20px, 6vw, 76px);
-    height: var(--panel-height);
     min-height: var(--panel-height);
   }
 
@@ -1598,11 +1604,6 @@ textarea {
   .button {
     min-height: 38px;
     padding: 9px 17px;
-  }
-
-  .hero-panel {
-    max-width: 340px;
-    padding: 18px;
   }
 
   .hero-panel p {
@@ -1983,10 +1984,10 @@ textarea {
     padding: clamp(34px, 6vh, 56px) 22px 28px;
   }
 
-  .hero-panel {
+  .hero-sidebar {
     margin: 0 22px 24px;
     max-width: none;
-    justify-self: stretch;
+    width: auto;
   }
 
   .hero-actions .button {
@@ -2111,7 +2112,7 @@ textarea {
     padding-right: 18px;
   }
 
-  .hero-panel {
+  .hero-sidebar {
     margin-inline: 18px;
   }
 
@@ -2220,22 +2221,18 @@ textarea {
   padding-block: clamp(24px, 5vw, 56px);
 }
 
-.festival-layout {
-  align-items: center;
+.festival-details {
   background: #fffdf8;
   border: 1px solid #d9d2c2;
   border-top: 4px solid var(--gold);
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(20, 30, 34, 0.09);
-  display: grid;
-  gap: clamp(24px, 4vw, 56px);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
   margin-inline: auto;
-  max-width: 1120px;
+  max-width: 940px;
   padding: clamp(16px, 4vw, 48px);
 }
 
-.festival-copy h2 {
+.festival-details h2 {
   font-size: clamp(1.9rem, 3.8vw, 3.45rem);
   line-height: 1.05;
   margin-block: 0 12px;
@@ -2257,8 +2254,14 @@ textarea {
   margin: 4px 0 0;
 }
 
-.festival-register {
+.festival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 18px;
+}
+
+.festival-actions .button {
   min-height: 44px;
   text-align: center;
 }
@@ -2269,38 +2272,39 @@ textarea {
   outline-offset: 3px;
 }
 
-.festival-flyer-link {
+.hero-festival-link {
   background: var(--ink);
   border: 2px solid var(--gold);
   border-radius: 10px;
   box-shadow: 0 8px 20px rgba(20, 30, 34, 0.18);
   color: var(--gold-light);
   display: block;
-  justify-self: center;
-  max-width: 400px;
   overflow: hidden;
   text-align: center;
-  width: 100%;
 }
 
-.festival-flyer-link img {
+.hero-festival-link img {
   height: auto;
   width: 100%;
 }
 
-.festival-flyer-link > span {
+.hero-festival-link > span {
   display: block;
   font-weight: 700;
   padding: 12px 16px;
 }
 
-.festival-flyer-link:hover > span,
-.festival-flyer-link:focus-visible > span {
+.hero-festival-link:hover > span,
+.hero-festival-link:focus-visible > span {
   text-decoration: underline;
 }
 
+.hero-festival-link:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
 @media (max-width: 760px) {
-  .festival-layout,
   .festival-venues {
     grid-template-columns: minmax(0, 1fr);
   }
