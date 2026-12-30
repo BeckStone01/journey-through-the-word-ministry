@@ -280,7 +280,7 @@ img {
 .site-nav {
   align-items: center;
   display: flex;
-  gap: clamp(14px, 1.35vw, 24px);
+  gap: clamp(11px, 1.15vw, 24px);
   font-family: Arial, sans-serif;
   font-size: clamp(0.78rem, 0.78vw, 0.88rem);
   font-weight: 700;
